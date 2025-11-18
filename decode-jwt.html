@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JWT Token Decoder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-left: 4px solid #4CAF50;
+            border-radius: 4px;
+        }
+        .error {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .info {
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        .time-info {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e3f2fd;
+            border-radius: 4px;
+        }
+        .expired {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        .valid {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔐 JWT Token Decoder</h1>
+        <p class="info">Pega tu JWT token para ver su contenido y fecha de expiración</p>
+        
+        <textarea id="tokenInput" placeholder="Pega tu JWT token aquí (ej: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyQGV4YW1wbGUuY29tIi...)"></textarea>
+        
+        <button onclick="decodeToken()">Decodificar Token</button>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        function decodeToken() {
+            const token = document.getElementById('tokenInput').value.trim();
+            const resultDiv = document.getElementById('result');
+            
+            if (!token) {
+                resultDiv.innerHTML = '<div class="result error">Por favor ingresa un token JWT</div>';
+                return;
+            }
+
+            try {
+                // Split the token
+                const parts = token.split('.');
+                if (parts.length !== 3) {
+                    throw new Error('Token JWT inválido (debe tener 3 partes separadas por puntos)');
+                }
+
+                // Decode header and payload
+                const header = JSON.parse(atob(parts[0]));
+                const payload = JSON.parse(atob(parts[1]));
+
+                // Calculate expiration info
+                const now = Math.floor(Date.now() / 1000);
+                const exp = payload.exp;
+                const iat = payload.iat;
+                
+                const issuedDate = new Date(iat * 1000);
+                const expiryDate = new Date(exp * 1000);
+                const currentDate = new Date();
+                
+                const isExpired = now > exp;
+                const timeRemaining = exp - now;
+                const timeRemainingMinutes = Math.floor(timeRemaining / 60);
+                const timeRemainingSeconds = timeRemaining % 60;
+                
+                const tokenLifetime = exp - iat;
+                const tokenLifetimeMinutes = Math.floor(tokenLifetime / 60);
+                const tokenLifetimeSeconds = tokenLifetime % 60;
+
+                let html = '<div class="result">';
+                html += '<h3>📋 Header</h3>';
+                html += '<pre>' + JSON.stringify(header, null, 2) + '</pre>';
+                
+                html += '<h3>📦 Payload</h3>';
+                html += '<pre>' + JSON.stringify(payload, null, 2) + '</pre>';
+                
+                html += '<h3>⏰ Información de Tiempo</h3>';
+                html += '<div class="time-info ' + (isExpired ? 'expired' : 'valid') + '">';
+                html += '<p><strong>Emitido:</strong> ' + issuedDate.toLocaleString('es-ES') + '</p>';
+                html += '<p><strong>Expira:</strong> ' + expiryDate.toLocaleString('es-ES') + '</p>';
+                html += '<p><strong>Ahora:</strong> ' + currentDate.toLocaleString('es-ES') + '</p>';
+                html += '<p><strong>Duración del token:</strong> ' + tokenLifetimeMinutes + ' minutos ' + tokenLifetimeSeconds + ' segundos</p>';
+                
+                if (isExpired) {
+                    const expiredAgo = now - exp;
+                    const expiredMinutes = Math.floor(expiredAgo / 60);
+                    const expiredSeconds = expiredAgo % 60;
+                    html += '<p><strong>❌ Estado:</strong> EXPIRADO hace ' + expiredMinutes + ' minutos ' + expiredSeconds + ' segundos</p>';
+                } else {
+                    html += '<p><strong>✅ Estado:</strong> VÁLIDO - Expira en ' + timeRemainingMinutes + ' minutos ' + timeRemainingSeconds + ' segundos</p>';
+                }
+                html += '</div>';
+                
+                html += '</div>';
+                
+                resultDiv.innerHTML = html;
+                
+            } catch (error) {
+                resultDiv.innerHTML = '<div class="result error"><strong>Error:</strong> ' + error.message + '</div>';
+            }
+        }
+
+        // Auto-decode if token is pasted
+        document.getElementById('tokenInput').addEventListener('paste', function() {
+            setTimeout(decodeToken, 100);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Notas Privadas Seguras</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="screen active">
+      <div class="auth-container">
+        <div class="logo">
+          <svg width="60" height="60" viewBox="0 0 60 60">
+            <rect width="60" height="60" rx="12" fill="#2d5016" />
+            <path d="M30 15L20 25V45H40V25L30 15Z" fill="#4CAF50" />
+            <circle cx="30" cy="32" r="4" fill="#1b5e20" />
+          </svg>
+        </div>
+        <h1>Notas Privadas Seguras</h1>
+        <p class="subtitle">Gestiona tus notas de forma segura</p>
+
+        <!-- Tabs -->
+        <div class="tabs">
+          <button class="tab active" id="login-tab">Iniciar Sesión</button>
+          <button class="tab" id="register-tab">Registrarse</button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form active">
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="login-email"
+              placeholder="tu@email.com"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input
+              type="password"
+              id="login-password"
+              placeholder="••••••••••"
+              required
+            />
+          </div>
+          <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+          <div id="login-error" class="error-message"></div>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="auth-form">
+          <div class="form-group">
+            <label>Email</label>
+            <input
+              type="email"
+              id="register-email"
+              placeholder="tu@email.com"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Contraseña</label>
+            <input
+              type="password"
+              id="register-password"
+              placeholder="Mínimo 10 caracteres"
+              required
+            />
+            <small
+              >Debe tener al menos 10 caracteres, 1 mayúscula, 1 minúscula y 1
+              número</small
+            >
+          </div>
+          <div class="form-group checkbox-group">
+            <label>
+              <input type="checkbox" id="register-admin" />
+              <span>Registrar como Administrador</span>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary">Registrarse</button>
+          <div id="register-error" class="error-message"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Notes Screen -->
+    <div id="notes-screen" class="screen">
+      <header class="header">
+        <div class="header-content">
+          <h2>Mis Notas</h2>
+          <div class="header-actions">
+            <span id="user-email" class="user-info"></span>
+            <span id="user-role" class="role-badge"></span>
+            <button id="logout-btn" class="btn btn-secondary">
+              Cerrar Sesión
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <aside class="sidebar">
+          <button id="new-note-btn" class="btn btn-primary btn-block">
+            + Nueva Nota
+          </button>
+          <div class="sidebar-section">
+            <h3>Mis Notas</h3>
+            <div id="notes-list" class="notes-list"></div>
+          </div>
+          <div id="admin-section" class="sidebar-section hidden">
+            <h3>Administración</h3>
+            <button id="view-users-btn" class="btn btn-secondary btn-block">
+              Ver Usuarios
+            </button>
+          </div>
+        </aside>
+
+        <section class="note-detail">
+          <div id="empty-state" class="empty-state">
+            <h3>Selecciona una nota</h3>
+            <p>O crea una nueva para comenzar</p>
+          </div>
+          <div id="note-content" class="note-content hidden">
+            <div class="note-header">
+              <h2 id="note-title"></h2>
+              <div class="note-actions">
+                <button id="edit-note-btn" class="btn btn-icon">✏️</button>
+                <button id="delete-note-btn" class="btn btn-icon btn-danger">
+                  🗑️
+                </button>
+              </div>
+            </div>
+            <div class="note-meta">
+              <span id="note-created"></span>
+              <span id="note-updated"></span>
+            </div>
+            <div id="note-body" class="note-body"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Note Modal -->
+    <div id="note-modal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modal-title">Nueva Nota</h3>
+          <button class="btn-close" id="close-note-modal">&times;</button>
+        </div>
+        <form id="note-form">
+          <div class="form-group">
+            <label>Título</label>
+            <input
+              type="text"
+              id="note-form-title"
+              placeholder="Título de la nota"
+              required
+            />
+          </div>
+          <div class="form-group">
+            <label>Contenido</label>
+            <textarea
+              id="note-form-content"
+              rows="10"
+              placeholder="Escribe tu nota aquí..."
+              required
+            ></textarea>
+          </div>
+          <div class="modal-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="cancel-note-btn"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Users Modal -->
+    <div id="users-modal" class="modal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h3>Usuarios del Sistema</h3>
+          <button class="btn-close" id="close-users-modal">&times;</button>
+        </div>
+        <div id="users-list" class="users-list"></div>
+      </div>
+    </div>
+
+    <!-- User Notes Modal -->
+    <div id="user-notes-modal" class="modal">
+      <div class="modal-content modal-large">
+        <div class="modal-header">
+          <h3 id="user-notes-title">Notas del Usuario</h3>
+          <button class="btn-close" id="close-user-notes-modal">&times;</button>
+        </div>
+        <div id="user-notes-list" class="user-notes-list"></div>
+      </div>
+    </div>
+
+    <!-- Loading -->
+    <div id="loading" class="loading hidden">
+      <div class="spinner"></div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
